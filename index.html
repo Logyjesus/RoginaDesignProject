@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مسابقة المنتجات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 10px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 20px;
+            margin: 10px auto;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+
+        h1 { color: #667eea; text-align: center; margin-bottom: 20px; font-size: clamp(1.5rem,5vw,2.5rem); }
+        h2 { color: #764ba2; margin: 20px 0 15px; padding-bottom: 10px; border-bottom: 3px solid #667eea; font-size: clamp(1.2rem,4vw,1.8rem); }
+
+        .auth-container { max-width: 400px; margin: 0 auto; }
+        .form-group { margin-bottom: 15px; }
+
+        label { display: block; margin-bottom: 8px; color: #333; font-weight: bold; font-size: clamp(0.9rem,2vw,1rem); }
+
+        input, select, textarea {
+            width: 100%; padding: 12px; border: 2px solid #ddd;
+            border-radius: 8px; font-size: clamp(0.9rem,2vw,1rem);
+            transition: border-color 0.3s; font-family: 'Cairo', sans-serif;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #667eea; }
+        textarea { resize: vertical; min-height: 100px; }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 12px 20px; border: none; border-radius: 8px;
+            font-size: clamp(0.9rem,2vw,1rem); cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s; margin: 5px;
+            font-family: 'Cairo', sans-serif; font-weight: 600;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102,126,234,0.4); }
+        button:active { transform: translateY(0); }
+
+        .btn-secondary { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .btn-danger { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); }
+        .btn-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .btn-edit { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .btn-delete { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); }
+
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 15px; margin-top: 20px; }
+        @media (max-width: 768px) { .products-grid { grid-template-columns: 1fr; } }
+
+        .product-card {
+            background: #f8f9fa; border-radius: 15px; padding: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: transform 0.3s;
+        }
+        .product-card:hover { transform: translateY(-5px); }
+
+        .product-card img { width: 100%; height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 15px; }
+        .product-card h3 { color: #667eea; margin-bottom: 10px; font-size: clamp(1rem,3vw,1.3rem); }
+        .product-card p { color: #666; margin-bottom: 10px; font-size: clamp(0.85rem,2vw,1rem); word-wrap: break-word; }
+
+        .votes-count { background: #667eea; color: white; padding: 8px 15px; border-radius: 20px; display: inline-block; margin: 10px 0; font-weight: bold; }
+
+        .user-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 15px; border-radius: 10px; margin-bottom: 20px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+        }
+        @media (max-width: 480px) { .user-info { flex-direction: column; text-align: center; } }
+
+        .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; min-width: 500px; }
+        th, td { padding: 12px; text-align: right; border-bottom: 1px solid #ddd; font-size: clamp(0.85rem,2vw,1rem); }
+        th { background: #667eea; color: white; font-weight: bold; }
+        tr:hover { background: #f8f9fa; }
+
+        .winner-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white; padding: 20px; border-radius: 15px; text-align: center; margin: 20px 0;
+        }
+        .winner-card h3 { font-size: clamp(1.5rem,4vw,2rem); margin-bottom: 10px; }
+        .winner-card img { max-width: 100%; height: auto; max-height: 300px; object-fit: contain; border-radius: 10px; margin: 15px 0; }
+
+        .hidden { display: none; }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tabs button { flex: 1; min-width: 120px; }
+        @media (max-width: 480px) { .tabs button { flex: 1 1 100%; } }
+
+        .file-input-wrapper { position: relative; overflow: hidden; display: inline-block; width: 100%; }
+        .file-input-wrapper input[type=file] { position: absolute; left: -9999px; }
+        .file-input-label {
+            background: #f8f9fa; border: 2px dashed #667eea; color: #667eea;
+            padding: 20px; border-radius: 8px; cursor: pointer;
+            display: block; text-align: center; transition: all 0.3s; font-family: 'Cairo', sans-serif;
+        }
+        .file-input-label:hover { background: #e8e9ff; }
+
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); overflow-y: auto; }
+        .modal-content { background-color: white; margin: 20px auto; padding: 20px; border-radius: 15px; max-width: 500px; width: calc(100% - 40px); box-shadow: 0 10px 40px rgba(0,0,0,0.3); animation: slideDown 0.3s ease-out; }
+        @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .close { color: #aaa; float: left; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close:hover { color: #000; }
+
+        .reset-info { background: #fff3cd; border: 2px solid #ffc107; color: #856404; padding: 15px; border-radius: 8px; margin: 15px 0; text-align: center; }
+        .countdown { font-size: clamp(1.2rem,3vw,1.5rem); font-weight: bold; color: #764ba2; margin: 10px 0; }
+        .button-group { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+        .button-group button { flex: 1; min-width: 100px; }
+
+        .info-icon {
+            position: fixed; bottom: 20px; left: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; width: 60px; height: 60px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; cursor: pointer; box-shadow: 0 5px 25px rgba(102,126,234,0.5);
+            transition: all 0.3s; z-index: 999; border: 3px solid white;
+        }
+        .info-icon:hover { transform: scale(1.1) rotate(10deg); }
+
+        .info-page { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; overflow-y: auto; }
+        .info-content { background: white; max-width: 900px; margin: 30px auto; border-radius: 25px; overflow: hidden; box-shadow: 0 20px 80px rgba(0,0,0,0.5); animation: slideDown 0.4s ease-out; }
+        .info-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px 30px; text-align: center; position: relative; }
+        .info-header h1 { color: white; margin: 0 0 10px 0; font-size: clamp(1.8rem,5vw,2.8rem); }
+        .info-header p { margin: 5px 0; font-size: clamp(1rem,3vw,1.3rem); opacity: 0.95; }
+        .close-info { position: absolute; top: 15px; left: 15px; color: white; font-size: 35px; cursor: pointer; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,0.2); transition: all 0.3s; }
+        .close-info:hover { background: rgba(255,255,255,0.3); transform: rotate(90deg); }
+
+        .logos-container { display: flex; justify-content: center; align-items: center; gap: 30px; margin: 30px 0 20px; flex-wrap: wrap; }
+        .logo-box { background: white; padding: 15px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; transition: transform 0.3s; }
+        .logo-box:hover { transform: translateY(-5px); }
+        .logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .info-body { padding: 40px 30px; }
+        .info-section { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 15px; border-right: 5px solid #667eea; transition: transform 0.3s; }
+        .info-section:hover { transform: translateX(-5px); }
+        .info-section h3 { color: #667eea; margin: 0 0 15px 0; font-size: clamp(1.3rem,4vw,1.8rem); }
+        .info-section p { margin: 8px 0; color: #333; font-size: clamp(1rem,3vw,1.2rem); line-height: 1.8; }
+        .info-section strong { color: #764ba2; font-weight: bold; }
+
+        .developer-card { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 30px; border-radius: 20px; text-align: center; margin-bottom: 30px; }
+        .developer-card h2 { color: white; margin: 0 0 15px 0; font-size: clamp(1.5rem,4vw,2.2rem); }
+        .supervisor-card { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; padding: 25px; border-radius: 15px; text-align: center; }
+        .supervisor-card h3 { color: white; margin: 0 0 10px 0; }
+        .project-info { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 15px; text-align: center; margin-top: 20px; margin-bottom: 30px; }
+        .project-info h3 { color: white; margin: 0 0 10px 0; }
+        .project-info p { margin: 5px 0; font-size: clamp(1rem,3vw,1.2rem); }
+
+        .rating-icon {
+            position: fixed; bottom: 20px; right: 20px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white; width: 120px; height: 50px; border-radius: 25px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 5px 25px rgba(17,153,142,0.5);
+            transition: all 0.3s; z-index: 999; border: 3px solid white;
+        }
+        .rating-icon:hover { transform: scale(1.05); }
+
+        .star { color: #ddd; transition: color 0.3s; padding: 0 2px; font-size: 30px; cursor: pointer; }
+        .star.checked { color: #ffc107; }
+
+        .no-img { width: 100%; height: 200px; background: linear-gradient(135deg, #e8e9ff, #f0f0ff); border-radius: 10px; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; font-size: 60px; }
+
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            button { width: 100%; margin: 5px 0; }
+            .button-group button { flex: 1 1 100%; }
+            .info-icon { width: 50px; height: 50px; font-size: 24px; }
+            .logos-container { gap: 15px; }
+            .logo-box { width: 80px; height: 80px; }
+            .info-body { padding: 25px 20px; }
+            .info-section { padding: 20px 15px; }
+            .rating-icon { width: 100px; height: 45px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🏆 مسابقة المنتجات</h1>
+
+    <!-- Auth Screen -->
+    <div id="authScreen">
+        <div class="auth-container">
+            <h2>تسجيل الدخول / التسجيل</h2>
+            <div class="form-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="authEmail" placeholder="example@email.com">
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="authPassword" placeholder="********">
+            </div>
+            <div class="form-group">
+                <label>الدور (للتسجيل فقط)</label>
+                <select id="authRole">
+                    <option value="user">مستخدم عادي</option>
+                    <option value="seller">بائع</option>
+                    <option value="admin">مسؤول</option>
+                </select>
+            </div>
+            <button onclick="login()">تسجيل الدخول</button>
+            <button onclick="register()" class="btn-secondary">تسجيل جديد</button>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminScreen" class="hidden">
+        <div class="user-info">
+            <span>👤 مرحباً، <strong id="adminEmail"></strong> (مسؤول)</span>
+            <button onclick="logout()" class="btn-danger">تسجيل الخروج</button>
+        </div>
+        <div class="tabs">
+            <button onclick="showAdminTab('users')">المستخدمين</button>
+            <button onclick="showAdminTab('products')">المنتجات</button>
+            <button onclick="showAdminTab('votes')">الأصوات</button>
+            <button onclick="showAdminTab('winner')">الفائز</button>
+        </div>
+        <div id="adminUsers" class="hidden">
+            <h2>إضافة مستخدم جديد</h2>
+            <div style="background:#f8f9fa;padding:20px;border-radius:10px;margin-bottom:20px;">
+                <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="newUserEmail" placeholder="example@email.com"></div>
+                <div class="form-group"><label>كلمة المرور</label><input type="password" id="newUserPassword" placeholder="********"></div>
+                <div class="form-group"><label>الدور</label>
+                    <select id="newUserRole">
+                        <option value="user">مستخدم عادي</option>
+                        <option value="seller">بائع</option>
+                        <option value="admin">مسؤول</option>
+                    </select>
+                </div>
+                <button onclick="addNewUser()">➕ إضافة المستخدم</button>
+            </div>
+            <h2>جميع المستخدمين</h2>
+            <div class="form-group"><input type="text" id="searchUsers" placeholder="🔍 ابحث عن مستخدم..." onkeyup="searchUsers()"></div>
+            <div class="table-container">
+                <table id="usersTable">
+                    <thead><tr><th>البريد الإلكتروني</th><th>الدور</th><th>الإجراءات</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        <div id="adminProducts" class="hidden">
+            <h2>جميع المنتجات</h2>
+            <div class="form-group"><input type="text" id="searchAdminProducts" placeholder="🔍 ابحث عن منتج..." onkeyup="searchAdminProducts()"></div>
+            <div class="form-group">
+                <label>فلترة حسب البائع</label>
+                <select id="filterAdminSeller" onchange="filterAdminProducts()"><option value="">جميع البائعين</option></select>
+            </div>
+            <div class="products-grid" id="adminProductsGrid"></div>
+        </div>
+        <div id="adminVotes" class="hidden">
+            <h2>جميع الأصوات</h2>
+            <div class="table-container">
+                <table id="votesTable">
+                    <thead><tr><th>المستخدم</th><th>المنتج</th><th>التاريخ</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        <div id="adminWinner" class="hidden"></div>
+    </div>
+
+    <!-- Seller Dashboard -->
+    <div id="sellerScreen" class="hidden">
+        <div class="user-info">
+            <span>🛒 مرحباً، <strong id="sellerEmail"></strong> (بائع)</span>
+            <button onclick="logout()" class="btn-danger">تسجيل الخروج</button>
+        </div>
+        <div class="tabs">
+            <button onclick="showSellerTab('myproducts')">منتجاتي</button>
+            <button onclick="showSellerTab('winner')">الفائز</button>
+        </div>
+        <div id="sellerMyProducts">
+            <h2>إضافة منتج جديد</h2>
+            <div class="form-group"><label>اسم المنتج</label><input type="text" id="productName" placeholder="أدخل اسم المنتج"></div>
+            <div class="form-group"><label>وصف المنتج</label><textarea id="productDescription" placeholder="أدخل وصف المنتج"></textarea></div>
+            <div class="form-group">
+                <label>صورة المنتج</label>
+                <div class="file-input-wrapper">
+                    <label for="productImage" class="file-input-label" id="productImageLabel">📁 اختر صورة المنتج</label>
+                    <input type="file" id="productImage" accept="image/*" onchange="previewProductImage(this)">
+                </div>
+            </div>
+            <button onclick="uploadProduct()">رفع المنتج</button>
+            <h2>منتجاتي</h2>
+            <div class="form-group"><input type="text" id="searchSellerProducts" placeholder="🔍 ابحث في منتجاتك..." onkeyup="searchSellerProducts()"></div>
+            <div class="products-grid" id="sellerProductsGrid"></div>
+        </div>
+        <div id="sellerWinner" class="hidden"></div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="userScreen" class="hidden">
+        <div class="user-info">
+            <span>👤 مرحباً، <strong id="userEmail"></strong> (مستخدم)</span>
+            <button onclick="logout()" class="btn-danger">تسجيل الخروج</button>
+        </div>
+        <div class="tabs">
+            <button onclick="showUserTab('products')">المنتجات</button>
+            <button onclick="showUserTab('winner')">الفائز</button>
+        </div>
+        <div id="userProducts">
+            <h2>جميع المنتجات</h2>
+            <div class="form-group"><input type="text" id="searchUserProducts" placeholder="🔍 ابحث عن منتج..." onkeyup="searchUserProducts()"></div>
+            <div class="form-group">
+                <label>فلترة حسب</label>
+                <select id="filterUserProducts" onchange="filterUserProducts()">
+                    <option value="all">جميع المنتجات</option>
+                    <option value="most_voted">الأكثر تصويتاً</option>
+                    <option value="least_voted">الأقل تصويتاً</option>
+                </select>
+            </div>
+            <div class="products-grid" id="userProductsGrid"></div>
+        </div>
+        <div id="userWinner" class="hidden"></div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h2>تعديل المنتج</h2>
+            <div class="form-group"><label>اسم المنتج</label><input type="text" id="editProductName"></div>
+            <div class="form-group"><label>وصف المنتج</label><textarea id="editProductDescription"></textarea></div>
+            <div class="form-group">
+                <label>صورة جديدة (اختياري)</label>
+                <div class="file-input-wrapper">
+                    <label for="editProductImage" class="file-input-label" id="editImageLabel">📁 اختر صورة جديدة</label>
+                    <input type="file" id="editProductImage" accept="image/*" onchange="previewEditImage(this)">
+                </div>
+            </div>
+            <button onclick="saveProductEdit()">💾 حفظ التعديلات</button>
+            <button onclick="closeEditModal()" class="btn-secondary">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- Rating Modal -->
+    <div id="ratingModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeRatingModal()">&times;</span>
+            <h2>تقييم مسابقة المنتجات</h2>
+            <div class="form-group" style="text-align:center;">
+                <label>تقييمك للموقع:</label>
+                <div id="starsContainer" style="font-size:30px;margin-top:10px;cursor:pointer;direction:ltr;">
+                    <span class="star" data-rating="5">★</span>
+                    <span class="star" data-rating="4">★</span>
+                    <span class="star" data-rating="3">★</span>
+                    <span class="star" data-rating="2">★</span>
+                    <span class="star" data-rating="1">★</span>
+                </div>
+                <input type="hidden" id="ratingValue" value="5">
+            </div>
+            <div class="form-group">
+                <label>ملاحظاتك/مقترحاتك (اختياري)</label>
+                <textarea id="feedbackText" placeholder="اكتب ملاحظاتك لتحسين الموقع..."></textarea>
+            </div>
+            <button onclick="submitRating()">إرسال التقييم</button>
+        </div>
+    </div>
+
+    <!-- Info Icon -->
+    <div id="infoIcon" class="info-icon hidden" onclick="openInfoPage()">ℹ️</div>
+
+    <!-- Info Page -->
+    <div id="infoPage" class="info-page">
+        <div class="info-content">
+            <div class="info-header">
+                <span class="close-info" onclick="closeInfoPage()">&times;</span>
+                <h1>🏆 مسابقة المنتجات</h1>
+                <p>نظام إلكتروني متكامل لإدارة المسابقات والتصويت</p>
+                <div class="logos-container">
+                    <div class="logo-box"><img src="https://tse2.mm.bing.net/th/id/OIP.FgvAq778CDgRZnR6ikkB6AAAAA?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3" alt="جامعة قنا"></div>
+                    <div class="logo-box"><img src="https://tse1.mm.bing.net/th/id/OIP.kppON8tQ3AAZ7Ewp3GGaVwHaHW?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3" alt="كلية تربية نوعية"></div>
+                    <div class="logo-box"><img src="https://www.svu.edu.eg/faculties/sed/wp-content/uploads/2022/07/Asset-10.png" alt="قسم تكنولوجيا التعليم"></div>
+                </div>
+            </div>
+            <div class="info-body">
+                <div class="developer-card">
+                    <h2>👨‍💻 المطور</h2>
+                    <p style="font-size:clamp(1.3rem,4vw,1.8rem);font-weight:bold;margin:15px 0;">روجينا روماني محارب بولس</p>
+                    <p>🎓 الفرقة الرابعة</p>
+                </div>
+                <div class="info-section">
+                    <h3>🏫 معلومات أكاديمية</h3>
+                    <p><strong>🎓 الكلية:</strong> كلية التربية النوعية</p>
+                    <p><strong>📚 الشعبة:</strong> معلم حاسب آلي</p>
+                    <p><strong>📖 المادة:</strong> تصميم مواقع باستخدام الذكاء الاصطناعي</p>
+                    <p><strong>🏛️ الجامعة:</strong> جامعة قنا</p>
+                    <p><strong>📍 القسم:</strong> قسم تكنولوجيا التعليم</p>
+                </div>
+                <div class="supervisor-card">
+                    <h3>👨‍🏫 تحت إشراف</h3>
+                    <p style="font-size:clamp(1.2rem,4vw,1.5rem);font-weight:bold;">د. علي فاروق</p>
+                </div>
+                <div class="project-info">
+                    <h3>📱 عن المشروع</h3>
+                    <p>نظام شامل لإدارة مسابقات المنتجات مع نظام تصويت إلكتروني</p>
+                    <p>✨ يدعم ثلاثة أنواع من المستخدمين: المسؤول، البائع، والمستخدم العادي</p>
+                    <p>🏆 نظام تصويت عادل مع إمكانية عرض الفائزين</p>
+                    <p>⏰ نظام عد تنازلي لإدارة المسابقات</p>
+                    <p>🔐 حساب الأدمن: <strong>admin@gmail.com</strong> / <strong>admin1234#</strong></p>
+                </div>
+                <div class="info-section">
+                    <h3>🎯 المميزات الرئيسية</h3>
+                    <p>✅ <strong>للمسؤول:</strong> إدارة كاملة للمستخدمين والمنتجات والأصوات</p>
+                    <p>✅ <strong>للبائع:</strong> إضافة وتعديل وحذف المنتجات الخاصة به</p>
+                    <p>✅ <strong>للمستخدم:</strong> التصويت للمنتجات ومشاهدة النتائج</p>
+                    <p>✅ <strong>نظام ذكي:</strong> كشف التعادل وعرض جميع الفائزين</p>
+                    <p>✅ <strong>تصميم متجاوب:</strong> يعمل على جميع الأجهزة</p>
+                </div>
+                <div class="info-section">
+                    <h3>🛠️ التقنيات المستخدمة</h3>
+                    <p>💻 <strong>HTML5 & CSS3:</strong> واجهة مستخدم حديثة ومتجاوبة</p>
+                    <p>⚡ <strong>JavaScript:</strong> برمجة التفاعلات والوظائف الديناميكية</p>
+                    <p>💾 <strong>localStorage:</strong> تخزين البيانات محلياً في المتصفح</p>
+                    <p>🤖 <strong>Claude AI:</strong> مساعد في التطوير والتصميم</p>
+                </div>
+                <div style="text-align:center;margin-top:30px;padding:20px;background:linear-gradient(135deg,#f8f9fa,#e9ecef);border-radius:15px;">
+                    <p style="font-size:clamp(1rem,3vw,1.2rem);color:#667eea;margin:0;">🎓 مشروع تخرج مادة تصميم مواقع - العام الجامعي 2024/2025</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="ratingIcon" class="rating-icon hidden" onclick="openRatingModal()">⭐ تقييم</div>
+
+<script>
+// ===== قاعدة البيانات المحلية =====
+const DB = {
+    get(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } },
+    set(key, val) { localStorage.setItem(key, JSON.stringify(val)); },
+};
+
+function initDB() {
+    if (!DB.get('products')) DB.set('products', []);
+    if (!DB.get('votes')) DB.set('votes', []);
+    if (!DB.get('settings')) DB.set('settings', {});
+    if (!DB.get('ratings')) DB.set('ratings', []);
+
+    // ضمان وجود حساب الأدمن دائماً
+    let users = DB.get('users') || [];
+    const adminExists = users.find(u => u.email === 'admin@gmail.com' && u.role === 'admin');
+    if (!adminExists) {
+        users = users.filter(u => u.email !== 'admin@gmail.com'); // إزالة أي نسخة قديمة
+        users.unshift({ email: 'admin@gmail.com', password: 'admin1234#', role: 'admin' });
+        DB.set('users', users);
+    }
+}
+initDB();
+
+let currentUser = null;
+let allProducts = [];
+let allUsers = [];
+let editingProductId = null;
+let countdownInterval = null;
+let winnerAnnouncementTime = null;
+let newProductImageData = null;
+let editProductImageData = null;
+
+// ===== Auth =====
+function register() {
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    const role = document.getElementById('authRole').value;
+    if (!email || !password) return alert('الرجاء إدخال البريد الإلكتروني وكلمة المرور');
+    if (role === 'admin') return alert('⚠️ عذراً، لا يمكن تسجيل حسابات مسؤول!\nيمكنك التسجيل كمستخدم عادي أو بائع فقط.');
+    const users = DB.get('users');
+    if (users.find(u => u.email === email)) return alert('هذا البريد الإلكتروني مسجل بالفعل');
+    users.push({ email, password, role });
+    DB.set('users', users);
+    alert('✅ تم التسجيل بنجاح! يمكنك الآن تسجيل الدخول');
+    document.getElementById('authEmail').value = '';
+    document.getElementById('authPassword').value = '';
+    document.getElementById('authRole').value = 'user';
+}
+
+function login() {
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    if (!email || !password) return alert('الرجاء إدخال البريد الإلكتروني وكلمة المرور');
+    const users = DB.get('users');
+    const user = users.find(u => u.email === email && u.password === password);
+    if (!user) return alert('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+    currentUser = user;
+    loadWinnerAnnouncementTime();
+    showDashboard(user.role);
+}
+
+function logout() {
+    currentUser = null;
+    winnerAnnouncementTime = null;
+    if (countdownInterval) clearInterval(countdownInterval);
+    document.getElementById('authScreen').classList.remove('hidden');
+    ['adminScreen','sellerScreen','userScreen'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById('infoIcon').classList.add('hidden');
+    document.getElementById('ratingIcon').classList.add('hidden');
+}
+
+function showDashboard(role) {
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('infoIcon').classList.remove('hidden');
+    document.getElementById('ratingIcon').classList.remove('hidden');
+    if (role === 'admin') {
+        document.getElementById('adminScreen').classList.remove('hidden');
+        document.getElementById('adminEmail').textContent = currentUser.email;
+        showAdminTab('users');
+    } else if (role === 'seller') {
+        document.getElementById('sellerScreen').classList.remove('hidden');
+        document.getElementById('sellerEmail').textContent = currentUser.email;
+        showSellerTab('myproducts');
+    } else {
+        document.getElementById('userScreen').classList.remove('hidden');
+        document.getElementById('userEmail').textContent = currentUser.email;
+        showUserTab('products');
+    }
+}
+
+// ===== Admin =====
+function showAdminTab(tab) {
+    ['adminUsers','adminProducts','adminVotes','adminWinner'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    if (tab === 'users') { document.getElementById('adminUsers').classList.remove('hidden'); loadAllUsers(); }
+    else if (tab === 'products') { document.getElementById('adminProducts').classList.remove('hidden'); loadAllProducts('admin'); loadSellerFilter(); }
+    else if (tab === 'votes') { document.getElementById('adminVotes').classList.remove('hidden'); loadAllVotes(); }
+    else if (tab === 'winner') { document.getElementById('adminWinner').classList.remove('hidden'); showWinner('admin'); }
+}
+
+function addNewUser() {
+    const email = document.getElementById('newUserEmail').value.trim();
+    const password = document.getElementById('newUserPassword').value;
+    const role = document.getElementById('newUserRole').value;
+    if (!email || !password) return alert('الرجاء إدخال البريد الإلكتروني وكلمة المرور');
+    const users = DB.get('users');
+    if (users.find(u => u.email === email)) return alert('هذا البريد الإلكتروني مسجل بالفعل');
+    users.push({ email, password, role });
+    DB.set('users', users);
+    alert('تم إضافة المستخدم بنجاح!');
+    document.getElementById('newUserEmail').value = '';
+    document.getElementById('newUserPassword').value = '';
+    loadAllUsers();
+}
+
+function loadAllUsers() {
+    allUsers = DB.get('users') || [];
+    displayUsers(allUsers);
+}
+
+function displayUsers(users) {
+    const tbody = document.querySelector('#usersTable tbody');
+    tbody.innerHTML = '';
+    users.forEach(user => {
+        const row = tbody.insertRow();
+        row.insertCell(0).textContent = user.email;
+        row.insertCell(1).textContent = user.role === 'admin' ? 'مسؤول' : user.role === 'seller' ? 'بائع' : 'مستخدم';
+        const cell = row.insertCell(2);
+        cell.innerHTML = `<button class="btn-delete" onclick="deleteUser('${user.email}')">🗑️ حذف</button>`;
+    });
+}
+
+function deleteUser(email) {
+    if (!confirm('هل أنت متأكد من حذف هذا المستخدم؟')) return;
+    let users = DB.get('users').filter(u => u.email !== email);
+    DB.set('users', users);
+    alert('تم حذف المستخدم بنجاح!');
+    loadAllUsers();
+}
+
+function searchUsers() {
+    const term = document.getElementById('searchUsers').value.toLowerCase();
+    displayUsers(allUsers.filter(u => u.email.toLowerCase().includes(term) || u.role.toLowerCase().includes(term)));
+}
+
+function loadSellerFilter() {
+    const products = DB.get('products') || [];
+    const sellers = [...new Set(products.map(p => p.seller_email))];
+    const select = document.getElementById('filterAdminSeller');
+    select.innerHTML = '<option value="">جميع البائعين</option>';
+    sellers.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; select.appendChild(o); });
+}
+
+function searchAdminProducts() {
+    const term = document.getElementById('searchAdminProducts').value.toLowerCase();
+    displayProducts(allProducts.filter(p =>
+        p.name.toLowerCase().includes(term) ||
+        p.description.toLowerCase().includes(term) ||
+        p.seller_email.toLowerCase().includes(term)
+    ), 'admin');
+}
+
+function filterAdminProducts() {
+    const seller = document.getElementById('filterAdminSeller').value;
+    displayProducts(seller ? allProducts.filter(p => p.seller_email === seller) : allProducts, 'admin');
+}
+
+function loadAllVotes() {
+    const votes = DB.get('votes') || [];
+    const products = DB.get('products') || [];
+    const tbody = document.querySelector('#votesTable tbody');
+    tbody.innerHTML = '';
+    votes.forEach(vote => {
+        const product = products.find(p => p.id === vote.product_id);
+        const row = tbody.insertRow();
+        row.insertCell(0).textContent = vote.user_email;
+        row.insertCell(1).textContent = product ? product.name : 'غير معروف';
+        row.insertCell(2).textContent = new Date(vote.created_at).toLocaleString('ar-EG');
+    });
+}
+
+// ===== Products =====
+function loadAllProducts(view) {
+    const products = DB.get('products') || [];
+    const votes = DB.get('votes') || [];
+    allProducts = products.map(p => ({
+        ...p, voteCount: votes.filter(v => v.product_id === p.id).length
+    }));
+    displayProducts(allProducts, view);
+}
+
+function displayProducts(products, view) {
+    const gridId = view === 'admin' ? 'adminProductsGrid' : view === 'seller' ? 'sellerProductsGrid' : 'userProductsGrid';
+    const grid = document.getElementById(gridId);
+    grid.innerHTML = '';
+    if (products.length === 0) { grid.innerHTML = '<p style="text-align:center;color:#999;padding:20px;">لا توجد منتجات بعد</p>'; return; }
+    products.forEach(p => grid.appendChild(createProductCard(p, p.voteCount, view)));
+}
+
+function createProductCard(product, voteCount, view) {
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    let buttons = '';
+    if (view === 'user') buttons = `<button onclick="voteForProduct(${product.id})">❤️ صوّت لهذا المنتج</button>`;
+    else if (view === 'seller') buttons = `<div class="button-group"><button class="btn-edit" onclick="openEditModal(${product.id})">✏️ تعديل</button><button class="btn-delete" onclick="deleteProduct(${product.id})">🗑️ حذف</button></div>`;
+    else if (view === 'admin') buttons = `<button class="btn-delete" onclick="deleteProduct(${product.id})">🗑️ حذف المنتج</button>`;
+    const imgHTML = product.file_url
+        ? `<img src="${product.file_url}" alt="${product.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="no-img" style="display:none">📦</div>`
+        : `<div class="no-img">📦</div>`;
+    card.innerHTML = `${imgHTML}<h3>${product.name}</h3><p>${product.description}</p><p><strong>البائع:</strong> ${product.seller_email}</p><div class="votes-count">❤️ ${voteCount} صوت</div>${buttons}`;
+    return card;
+}
+
+// Image to base64
+function previewProductImage(input) {
+    if (!input.files[0]) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        newProductImageData = e.target.result;
+        document.getElementById('productImageLabel').textContent = '✅ ' + input.files[0].name;
+    };
+    reader.readAsDataURL(input.files[0]);
+}
+
+function previewEditImage(input) {
+    if (!input.files[0]) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        editProductImageData = e.target.result;
+        document.getElementById('editImageLabel').textContent = '✅ ' + input.files[0].name;
+    };
+    reader.readAsDataURL(input.files[0]);
+}
+
+function uploadProduct() {
+    const name = document.getElementById('productName').value.trim();
+    const description = document.getElementById('productDescription').value.trim();
+    if (!name || !description) return alert('الرجاء ملء جميع الحقول واختيار صورة');
+    const products = DB.get('products') || [];
+    const newProduct = {
+        id: Date.now(),
+        seller_email: currentUser.email,
+        name, description,
+        file_url: newProductImageData || '',
+        created_at: new Date().toISOString()
+    };
+    products.push(newProduct);
+    DB.set('products', products);
+    alert('تم رفع المنتج بنجاح!');
+    document.getElementById('productName').value = '';
+    document.getElementById('productDescription').value = '';
+    document.getElementById('productImage').value = '';
+    document.getElementById('productImageLabel').textContent = '📁 اختر صورة المنتج';
+    newProductImageData = null;
+    loadSellerProducts();
+}
+
+function loadSellerProducts() {
+    const products = DB.get('products') || [];
+    const votes = DB.get('votes') || [];
+    allProducts = products
+        .filter(p => p.seller_email === currentUser.email)
+        .map(p => ({ ...p, voteCount: votes.filter(v => v.product_id === p.id).length }));
+    displayProducts(allProducts, 'seller');
+}
+
+function searchSellerProducts() {
+    const term = document.getElementById('searchSellerProducts').value.toLowerCase();
+    displayProducts(allProducts.filter(p => p.name.toLowerCase().includes(term) || p.description.toLowerCase().includes(term)), 'seller');
+}
+
+function openEditModal(productId) {
+    const product = allProducts.find(p => p.id === productId);
+    if (!product) return;
+    editingProductId = productId;
+    editProductImageData = null;
+    document.getElementById('editProductName').value = product.name;
+    document.getElementById('editProductDescription').value = product.description;
+    document.getElementById('editProductImage').value = '';
+    document.getElementById('editImageLabel').textContent = '📁 اختر صورة جديدة';
+    document.getElementById('editModal').style.display = 'block';
+}
+
+function closeEditModal() {
+    document.getElementById('editModal').style.display = 'none';
+    editingProductId = null;
+    editProductImageData = null;
+}
+
+function saveProductEdit() {
+    const name = document.getElementById('editProductName').value.trim();
+    const description = document.getElementById('editProductDescription').value.trim();
+    if (!name || !description) return alert('الرجاء ملء جميع الحقول');
+    let products = DB.get('products') || [];
+    const idx = products.findIndex(p => p.id === editingProductId);
+    if (idx === -1) return alert('لم يتم إيجاد المنتج');
+    products[idx].name = name;
+    products[idx].description = description;
+    if (editProductImageData) products[idx].file_url = editProductImageData;
+    DB.set('products', products);
+    alert('تم تعديل المنتج بنجاح!');
+    closeEditModal();
+    loadSellerProducts();
+}
+
+function deleteProduct(productId) {
+    if (!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
+    let products = DB.get('products').filter(p => p.id !== productId);
+    DB.set('products', products);
+    let votes = DB.get('votes').filter(v => v.product_id !== productId);
+    DB.set('votes', votes);
+    alert('تم حذف المنتج بنجاح!');
+    if (currentUser.role === 'seller') loadSellerProducts();
+    else loadAllProducts('admin');
+}
+
+// ===== User =====
+function showSellerTab(tab) {
+    document.getElementById('sellerMyProducts').classList.add('hidden');
+    document.getElementById('sellerWinner').classList.add('hidden');
+    if (tab === 'myproducts') { document.getElementById('sellerMyProducts').classList.remove('hidden'); loadSellerProducts(); }
+    else if (tab === 'winner') { document.getElementById('sellerWinner').classList.remove('hidden'); showWinner('seller'); }
+}
+
+function showUserTab(tab) {
+    document.getElementById('userProducts').classList.add('hidden');
+    document.getElementById('userWinner').classList.add('hidden');
+    if (tab === 'products') { document.getElementById('userProducts').classList.remove('hidden'); loadAllProducts('user'); }
+    else if (tab === 'winner') { document.getElementById('userWinner').classList.remove('hidden'); showWinner('user'); }
+}
+
+function searchUserProducts() {
+    const term = document.getElementById('searchUserProducts').value.toLowerCase();
+    displayProducts(allProducts.filter(p =>
+        p.name.toLowerCase().includes(term) ||
+        p.description.toLowerCase().includes(term) ||
+        p.seller_email.toLowerCase().includes(term)
+    ), 'user');
+}
+
+function filterUserProducts() {
+    const filter = document.getElementById('filterUserProducts').value;
+    let sorted = [...allProducts];
+    if (filter === 'most_voted') sorted.sort((a,b) => b.voteCount - a.voteCount);
+    else if (filter === 'least_voted') sorted.sort((a,b) => a.voteCount - b.voteCount);
+    displayProducts(sorted, 'user');
+}
+
+function voteForProduct(productId) {
+    const votes = DB.get('votes') || [];
+    const existing = votes.filter(v => v.user_email === currentUser.email);
+    if (existing.length > 0) {
+        if (existing[0].product_id === productId) return alert('⚠️ لقد صوتت على هذا المنتج بالفعل!');
+        if (!confirm('لقد صوتت على منتج آخر من قبل. هل تريد تغيير صوتك لهذا المنتج؟')) return;
+        const newVotes = votes.filter(v => v.user_email !== currentUser.email);
+        DB.set('votes', newVotes);
+    }
+    const allVotes = DB.get('votes') || [];
+    allVotes.push({ id: Date.now(), user_email: currentUser.email, product_id: productId, created_at: new Date().toISOString() });
+    DB.set('votes', allVotes);
+    alert('✅ تم التصويت بنجاح!');
+    loadAllProducts('user');
+}
+
+// ===== Winner & Countdown =====
+function loadWinnerAnnouncementTime() {
+    const settings = DB.get('settings') || {};
+    if (settings.winner_announcement_time) winnerAnnouncementTime = new Date(settings.winner_announcement_time);
+}
+
+function setWinnerAnnouncementTime() {
+    const t = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const settings = DB.get('settings') || {};
+    settings.winner_announcement_time = t.toISOString();
+    DB.set('settings', settings);
+    winnerAnnouncementTime = t;
+    showWinner('admin');
+}
+
+function resetCompetition() {
+    if (!confirm('هل أنت متأكد من تصفير جميع النتائج؟ سيتم حذف جميع الأصوات وبدء مسابقة جديدة.')) return;
+    DB.set('votes', []);
+    const settings = DB.get('settings') || {};
+    delete settings.winner_announcement_time;
+    DB.set('settings', settings);
+    winnerAnnouncementTime = null;
+    if (countdownInterval) clearInterval(countdownInterval);
+    alert('✅ تم تصفير النتائج بنجاح!');
+    showWinner('admin');
+}
+
+function updateCountdown(container) {
+    if (!winnerAnnouncementTime) return;
+    const timeLeft = winnerAnnouncementTime - new Date();
+    const el = container.querySelector('.countdown');
+    if (!el) return;
+    if (timeLeft <= 0) { clearInterval(countdownInterval); el.innerHTML = '⏰ انتهى وقت التصفير'; return; }
+    const h = Math.floor(timeLeft / 3600000);
+    const m = Math.floor((timeLeft % 3600000) / 60000);
+    const s = Math.floor((timeLeft % 60000) / 1000);
+    el.innerHTML = `⏰ الوقت المتبقي: ${h} ساعة ${m} دقيقة ${s} ثانية`;
+}
+
+function showWinner(view) {
+    const votes = DB.get('votes') || [];
+    const products = DB.get('products') || [];
+    let container;
+    if (view === 'admin') container = document.getElementById('adminWinner');
+    else if (view === 'seller') container = document.getElementById('sellerWinner');
+    else container = document.getElementById('userWinner');
+
+    if (!votes.length) { container.innerHTML = '<p style="text-align:center;padding:20px;">لا توجد أصوات بعد</p>'; return; }
+
+    const counts = {};
+    votes.forEach(v => counts[v.product_id] = (counts[v.product_id] || 0) + 1);
+    const maxVotes = Math.max(...Object.values(counts));
+    const winnerIds = Object.keys(counts).filter(id => counts[id] === maxVotes).map(Number);
+    const winners = products.filter(p => winnerIds.includes(p.id));
+
+    if (!winners.length) { container.innerHTML = '<p style="text-align:center;">لا يوجد فائز بعد</p>'; return; }
+
+    let resetSection = '';
+    if (view === 'admin') {
+        if (!winnerAnnouncementTime) {
+            resetSection = `<div class="reset-info"><p>⚠️ لم يتم تفعيل مؤقت التصفير بعد</p><button class="btn-success" onclick="setWinnerAnnouncementTime()">🕐 تفعيل مؤقت 24 ساعة</button></div>`;
+        } else {
+            const left = winnerAnnouncementTime - new Date();
+            if (left > 0) {
+                resetSection = `<div class="reset-info"><p>سيتم إتاحة زر تصفير النتائج بعد:</p><div class="countdown"></div></div>`;
+            } else {
+                resetSection = `<div class="reset-info" style="background:#d4edda;border-color:#28a745;"><p style="color:#155724;">✅ يمكنك الآن تصفير النتائج وبدء مسابقة جديدة</p><button class="btn-danger" onclick="resetCompetition()" style="margin-top:10px;">🔄 تصفير النتائج</button></div>`;
+            }
+        }
+    } else if (winnerAnnouncementTime) {
+        const left = winnerAnnouncementTime - new Date();
+        if (left > 0) resetSection = `<div class="reset-info"><p>الوقت المتبقي لبداية مسابقة جديدة:</p><div class="countdown"></div></div>`;
+        else resetSection = `<div class="reset-info" style="background:#d4edda;border-color:#28a745;"><p style="color:#155724;">⏰ انتهى وقت هذه المسابقة - سيبدأ المسؤول مسابقة جديدة قريباً</p></div>`;
+    }
+
+    let winnersHTML = '';
+    if (winners.length > 1) {
+        winnersHTML = `<div style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;padding:15px;border-radius:10px;margin-bottom:20px;text-align:center;"><h2 style="margin:0;color:white;">🎊 تعادل! يوجد ${winners.length} فائزين 🎊</h2><p>كل منهم حصل على ${maxVotes} صوت</p></div><div class="products-grid">`;
+        winners.forEach(w => {
+            const imgHTML = w.file_url ? `<img src="${w.file_url}" alt="${w.name}" style="max-width:100%;border-radius:10px;margin:15px 0;max-height:200px;object-fit:cover;">` : `<div style="font-size:80px;margin:15px 0;">📦</div>`;
+            winnersHTML += `<div class="winner-card"><h3>🏆 منتج فائز 🏆</h3>${imgHTML}<h2>${w.name}</h2><p>${w.description}</p><p><strong>البائع:</strong> ${w.seller_email}</p><div style="font-size:1.5em;margin-top:20px;">❤️ ${maxVotes} صوت</div></div>`;
+        });
+        winnersHTML += '</div>';
+    } else {
+        const w = winners[0];
+        const imgHTML = w.file_url ? `<img src="${w.file_url}" alt="${w.name}">` : `<div style="font-size:80px;margin:15px 0;">📦</div>`;
+        winnersHTML = `<div class="winner-card"><h3>🏆 المنتج الفائز 🏆</h3>${imgHTML}<h2>${w.name}</h2><p>${w.description}</p><p><strong>البائع:</strong> ${w.seller_email}</p><div style="font-size:1.5em;margin-top:20px;">❤️ ${maxVotes} صوت</div></div>`;
+    }
+
+    container.innerHTML = winnersHTML + resetSection;
+    if (winnerAnnouncementTime && winnerAnnouncementTime > new Date()) {
+        updateCountdown(container);
+        if (countdownInterval) clearInterval(countdownInterval);
+        countdownInterval = setInterval(() => updateCountdown(container), 1000);
+    }
+}
+
+// ===== Info =====
+function openInfoPage() { document.getElementById('infoPage').style.display = 'block'; document.body.style.overflow = 'hidden'; }
+function closeInfoPage() { document.getElementById('infoPage').style.display = 'none'; document.body.style.overflow = 'auto'; }
+
+// ===== Rating =====
+const starsContainer = document.getElementById('starsContainer');
+const allStars = starsContainer.querySelectorAll('.star');
+const ratingValueInput = document.getElementById('ratingValue');
+
+function setRating(rating) {
+    allStars.forEach(s => s.classList.remove('checked'));
+    for (let i = 0; i < rating; i++) allStars[allStars.length - 1 - i].classList.add('checked');
+    ratingValueInput.value = rating;
+}
+
+allStars.forEach(star => {
+    star.addEventListener('click', function() { setRating(parseInt(this.dataset.rating)); });
+    star.addEventListener('mouseover', function() {
+        const r = parseInt(this.dataset.rating);
+        allStars.forEach(s => s.classList.toggle('checked', parseInt(s.dataset.rating) <= r));
+    });
+});
+starsContainer.addEventListener('mouseout', () => setRating(parseInt(ratingValueInput.value)));
+
+function openRatingModal() { document.getElementById('ratingModal').style.display = 'block'; setRating(5); }
+function closeRatingModal() { document.getElementById('ratingModal').style.display = 'none'; }
+
+function submitRating() {
+    const rating = parseInt(ratingValueInput.value);
+    const feedback = document.getElementById('feedbackText').value.trim();
+    if (rating < 1 || rating > 5) return alert('الرجاء اختيار تقييم من 1 إلى 5 نجوم.');
+    const ratings = DB.get('ratings') || [];
+    ratings.push({ rating_value: rating, feedback_text: feedback, user_email: currentUser ? currentUser.email : 'Anonymous', created_at: new Date().toISOString() });
+    DB.set('ratings', ratings);
+    alert('شكراً لكِ! تم حفظ تقييمكِ بنجاح.');
+    document.getElementById('feedbackText').value = '';
+    closeRatingModal();
+}
+
+// Close modals on outside click
+window.onclick = e => {
+    if (e.target === document.getElementById('editModal')) closeEditModal();
+    if (e.target === document.getElementById('ratingModal')) closeRatingModal();
+};
+</script>
+</body>
+</html>
